@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FC Mobile - كرة القدم</title>
+    <style>
+        :root {
+            --bg: #0a0e14;
+            --surface: #141b22;
+            --surface2: #1c2430;
+            --gold: #f0c040;
+            --gold-dark: #c49a20;
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --yellow-card: #f1c40f;
+            --red-card: #e74c3c;
+            --text: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --blue-accent: #3498db;
+            --border: #2a3340;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Cairo', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background: var(--bg);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (min-width: 768px) {
+            .app-container {
+                min-height: 90vh;
+                border-radius: 20px;
+                max-height: 95vh;
+                overflow-y: auto;
+            }
+            body {
+                padding: 20px;
+            }
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 20px;
+            animation: fadeIn 0.35s ease;
+        }
+        .screen.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .header .logo {
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #f0c040, #e8a020, #f0c040);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 10px 0;
+            border: 1px solid var(--border);
+        }
+        .card-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--gold);
+        }
+
+        .input-group {
+            margin: 12px 0;
+        }
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: var(--gold);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 25px;
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: inherit;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #f0c040, #d4a020);
+            color: #1a1a1a;
+            width: 100%;
+            font-size: 1.05rem;
+        }
+        .btn-gold:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(240, 192, 64, 0.3);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text);
+            width: 100%;
+        }
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            border-radius: 20px;
+        }
+        .btn-danger { background: var(--red); color: #fff; }
+        .btn-green { background: var(--green); color: #fff; }
+        .btn-blue { background: var(--blue-accent); color: #fff; }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .team-card {
+            background: var(--surface2);
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .team-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        .team-card.selected {
+            border-color: var(--gold);
+            background: #1a2230;
+            box-shadow: 0 0 20px rgba(240,192,64,0.2);
+        }
+        .team-card .team-emoji { font-size: 2.5rem; }
+        .team-card .team-name { font-weight: 700; font-size: 0.9rem; margin-top: 6px; }
+        .team-card .team-league { font-size: 0.7rem; color: var(--text-secondary); }
+
+        .pitch-container {
+            background: linear-gradient(180deg, #1a5c1a 0%, #1e6b1e 30%, #1e6b1e 70%, #1a5c1a 100%);
+            border-radius: 16px;
+            padding: 20px 10px;
+            position: relative;
+            width: 100%;
+            aspect-ratio: 2.2/3;
+            max-height: 420px;
+            border: 3px solid #2a8a2a;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .pitch-container::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 2px;
+            background: rgba(255,255,255,0.4);
+            z-index: 1;
+        }
+        .pitch-container::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .pitch-player {
+            position: absolute;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--surface2);
+            border: 2px solid #fff;
+            cursor: pointer;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #fff;
+            transition: all 0.2s;
+            text-align: center;
+            line-height: 1.1;
+        }
+        .pitch-player:hover {
+            transform: scale(1.15);
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(240,192,64,0.5);
+            z-index: 10;
+        }
+        .pitch-player.selected-player {
+            border-color: var(--gold) !important;
+            background: #2a3040 !important;
+            animation: pulse 0.8s infinite;
+            z-index: 10;
+            box-shadow: 0 0 20px rgba(240,192,64,0.7);
+        }
+        @keyframes pulse {
+            0%,100%{ box-shadow: 0 0 10px rgba(240,192,64,0.5); }
+            50%{ box-shadow: 0 0 25px rgba(240,192,64,0.9); }
+        }
+        .pitch-player.gk { background: #2c3e50; border-color: #e67e22; }
+        .pitch-player.def { background: #1a3a4a; border-color: #3498db; }
+        .pitch-player.mid { background: #1a3a2a; border-color: #2ecc71; }
+        .pitch-player.att { background: #3a1a1a; border-color: #e74c3c; }
+        .formation-label {
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.7);
+            z-index: 5;
+            background: rgba(0,0,0,0.5);
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .match-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+        }
+        .match-team { text-align: center; flex: 1; }
+        .match-team .team-crest { font-size: 2rem; }
+        .match-team .team-name-small { font-size: 0.75rem; font-weight: 700; }
+        .match-score {
+            font-size: 2.2rem;
+            font-weight: 900;
+            padding: 0 15px;
+            letter-spacing: 3px;
+        }
+        .match-time-display {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--gold);
+            background: var(--surface2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        .half-indicator { font-size: 0.75rem; color: var(--text-secondary); margin-left: 4px; }
+
+        .commentary-box {
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .commentary-entry {
+            padding: 6px 8px;
+            margin: 3px 0;
+            border-radius: 8px;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .commentary-entry.goal { background: rgba(46,204,113,0.2); border-right: 3px solid var(--green); font-weight: 700; }
+        .commentary-entry.card { background: rgba(241,196,15,0.2); border-right: 3px solid var(--yellow-card); }
+        .commentary-entry.red-card { background: rgba(231,76,60,0.2); border-right: 3px solid var(--red-card); font-weight: 700; }
+        .commentary-entry.injury { background: rgba(255,152,0,0.2); border-right: 3px solid #ff9800; }
+        .commentary-entry .time-stamp { font-size: 0.7rem; color: var(--text-secondary); margin-left: 6px; }
+
+        .sub-panel {
+            background: var(--surface2);
+            border-radius: 14px;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid var(--border);
+            display: none;
+        }
+        .sub-panel.open { display: block; animation: fadeIn 0.3s ease; }
+        .sub-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+        .sub-select {
+            flex: 1;
+            min-width: 100px;
+            padding: 8px;
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+
+        .coins-display {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            color: var(--gold);
+            font-size: 1.1rem;
+        }
+        .coins-icon { font-size: 1.4rem; }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface2);
+            color: var(--text);
+            padding: 12px 24px;
+            border-radius: 25px;
+            z-index: 1000;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2s forwards;
+            pointer-events: none;
+        }
+        @keyframes toastIn { from { opacity: 0; top: -40px; } to { opacity: 1; top: 20px; } }
+        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; top: -40px; } }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .badge-gold { background: rgba(240,192,64,0.2); color: var(--gold); }
+        .badge-red { background: rgba(231,76,60,0.2); color: var(--red); }
+        .badge-green { background: rgba(46,204,113,0.2); color: var(--green); }
+
+        .flex-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .text-center { text-align: center; }
+        .mt-10 { margin-top: 10px; }
+        .mb-10 { margin-bottom: 10px; }
+        .w-full { width: 100%; }
+
+        .diff-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .diff-btn {
+            padding: 10px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+            text-align: center;
+            font-family: inherit;
+        }
+        .diff-btn:hover { border-color: var(--gold); }
+        .diff-btn.active { border-color: var(--gold); background: rgba(240,192,64,0.15); color: var(--gold); }
+        .diff-btn.easy { border-left: 3px solid #2ecc71; }
+        .diff-btn.medium { border-left: 3px solid #f39c12; }
+        .diff-btn.hard { border-left: 3px solid #e74c3c; }
+        .diff-btn.legendary { border-left: 3px solid #9b59b6; }
+
+        /* Shop styles */
+        .player-shop-card {
+            background: linear-gradient(145deg, #1e1a1a, #2a1f1f);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px solid #c49a20;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .player-shop-card::before {
+            content: "أسطورة";
+            position: absolute;
+            top: 10px;
+            left: -25px;
+            background: var(--gold);
+            color: #000;
+            font-weight: 900;
+            font-size: 0.7rem;
+            padding: 4px 30px;
+            transform: rotate(-40deg);
+            letter-spacing: 1px;
+        }
+        .player-name-shop {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--gold);
+            margin-bottom: 5px;
+        }
+        .player-pos-shop {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ccc;
+            background: rgba(0,0,0,0.4);
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+        }
+        .stat-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #fff;
+        }
+        .stat-label {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .trait-badge {
+            display: inline-block;
+            background: rgba(240,192,64,0.2);
+            color: var(--gold);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin: 4px;
+        }
+        .price-tag {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .btn-buy {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: #fff;
+            width: 100%;
+            font-size: 1.2rem;
+            font-weight: 800;
+            padding: 14px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-buy:hover:not(:disabled) {
+            filter: brightness(1.2);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(46,204,113,0.4);
+        }
+        .btn-buy:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #555;
+        }
+        .owned-badge {
+            background: var(--green);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+
+    <!-- TOAST -->
+    <div class="toast" id="toast" style="display:none;"></div>
+
+    <!-- SCREEN: LOGIN -->
+    <div class="screen active" id="screen-login">
+        <div class="header">
+            <div class="logo">⚽ FC MOBILE</div>
+            <div class="subtitle">لعبة كرة القدم المتنقلة</div>
+        </div>
+        <div class="card">
+            <div class="card-header">🔑 تسجيل الدخول</div>
+            <div class="input-group">
+                <label>اسم المستخدم</label>
+                <input type="text" id="login-username" placeholder="أدخل اسم المستخدم">
+            </div>
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="login-password" placeholder="أدخل كلمة المرور">
+            </div>
+            <button class="btn btn-gold mt-10" onclick="login()">تسجيل الدخول</button>
+            <button class="btn btn-outline mt-10" onclick="showScreen('screen-register')">إنشاء حساب جديد</button>
+            <p class="text-center mt-10" style="font-size:0.7rem;color:var(--text-secondary);">يتم تخزين البيانات محلياً في متصفحك</p>
+        </div>
+    </div>
+
+    <!-- SCREEN: REGISTER -->
+    <div class="screen" id="screen-register">
+        <div class="header">
+            <div class="logo">⚽ FC MOBILE</div>
+            <div class="subtitle">إنشاء حساب جديد</div>
+        </div>
+        <div class="card">
+            <div class="card-header">📝 بيانات الحساب</div>
+            <div class="input-group">
+                <label>اسم المستخدم</label>
+                <input type="text" id="reg-username" placeholder="اختر اسم المستخدم">
+            </div>
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="reg-password" placeholder="اختر كلمة مرور قوية">
+            </div>
+            <div class="input-group">
+                <label>تأكيد كلمة المرور</label>
+                <input type="password" id="reg-password-confirm" placeholder="أعد كتابة كلمة المرور">
+            </div>
+            <button class="btn btn-gold mt-10" onclick="register()">إنشاء الحساب</button>
+            <button class="btn btn-outline mt-10" onclick="showScreen('screen-login')">العودة لتسجيل الدخول</button>
+        </div>
+    </div>
+
+    <!-- SCREEN: TEAM SELECTION -->
+    <div class="screen" id="screen-team-select">
+        <div class="header">
+            <div class="logo">⚽ اختر فريقك</div>
+            <div class="subtitle">اختر النادي الذي ستمثله</div>
+        </div>
+        <div class="team-grid" id="team-grid"></div>
+        <div class="input-group mt-10">
+            <label>🏷️ اسم فريقك المخصص</label>
+            <input type="text" id="custom-team-name" placeholder="مثال: الأساطير الذهبية" maxlength="20">
+        </div>
+        <button class="btn btn-gold mt-10" id="btn-confirm-team" disabled onclick="confirmTeam()">تأكيد الاختيار والمتابعة</button>
+        <div class="flex-row mt-10" style="justify-content:space-between;">
+            <span>💰 الرصيد: <span class="coins-display"><span class="coins-icon">🪙</span> <span id="coins-top">1000</span></span></span>
+            <button class="btn btn-outline btn-sm" onclick="showScreen('screen-login')">تسجيل الخروج</button>
+        </div>
+    </div>
+
+    <!-- SCREEN: MAIN MENU (Formation Editor) -->
+    <div class="screen" id="screen-main-menu">
+        <div class="header">
+            <div class="logo">⚽ <span id="display-team-name">فريقي</span></div>
+            <div class="subtitle" id="display-team-original"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span>💰 <span class="coins-display"><span class="coins-icon">🪙</span> <span id="coins-main">1000</span></span></span>
+            <button class="btn btn-outline btn-sm" onclick="showScreen('screen-login');resetSession();">تسجيل الخروج</button>
+        </div>
+        <div class="card">
+            <div class="card-header">📋 التشكيلة - <span id="formation-name-display">4-3-3</span></div>
+            <div class="flex-row mb-10">
+                <select id="formation-select" onchange="changeFormation()" style="padding:8px;border-radius:8px;background:var(--surface2);color:var(--text);border:1px solid var(--border);font-family:inherit;">
+                    <option value="4-3-3">4-3-3</option>
+                    <option value="4-4-2">4-4-2</option>
+                    <option value="3-5-2">3-5-2</option>
+                    <option value="4-2-3-1">4-2-3-1</option>
+                    <option value="5-3-2">5-3-2</option>
+                </select>
+                <span style="font-size:0.7rem;color:var(--text-secondary);">انقر على لاعب ثم على آخر للتبديل</span>
+            </div>
+            <div class="pitch-container" id="pitch-editor"></div>
+            <p style="font-size:0.7rem;color:var(--gold);text-align:center;">✨ لاعب محدد: <span id="selected-player-name">لا يوجد</span></p>
+        </div>
+        <button class="btn btn-gold mt-10" onclick="openMatchSetup()">⚔️ لعب مباراة</button>
+        <button class="btn btn-outline mt-10" id="btn-shop" onclick="openShop()">🛒 المتجر</button>
+    </div>
+
+    <!-- SCREEN: SHOP -->
+    <div class="screen" id="screen-shop">
+        <div class="header">
+            <div class="logo">🛒 المتجر</div>
+            <div class="subtitle">لاعبين مميزين متاحين للشراء</div>
+        </div>
+        <div class="player-shop-card" id="owen-card">
+            <div class="player-name-shop">مايكل أوين</div>
+            <div class="player-pos-shop">ST | مهاجم أسطوري</div>
+            <div class="stats-grid">
+                <div class="stat-item"><div class="stat-value">200</div><div class="stat-label">التسديد</div></div>
+                <div class="stat-item"><div class="stat-value">190</div><div class="stat-label">التمرير</div></div>
+                <div class="stat-item"><div class="stat-value">180</div><div class="stat-label">السرعة</div></div>
+                <div class="stat-item"><div class="stat-value">124</div><div class="stat-label">القوة</div></div>
+                <div class="stat-item"><div class="stat-value">100</div><div class="stat-label">التحمل</div></div>
+                <div class="stat-item"><div class="stat-value">200</div><div class="stat-label">الإنهاء</div></div>
+                <div class="stat-item"><div class="stat-value">109</div><div class="stat-label">تسديدة بعيدة</div></div>
+                <div class="stat-item"><div class="stat-value">70</div><div class="stat-label">القفز</div></div>
+                <div class="stat-item"><div class="stat-value">⭐</div><div class="stat-label">مهارة متكامل</div></div>
+            </div>
+            <div>
+                <span class="trait-badge">🦅 حرية الحركة</span>
+            </div>
+            <div class="price-tag">
+                <span class="coins-icon">🪙</span> 1,000,000
+            </div>
+            <button class="btn-buy" id="btn-buy-owen" onclick="buyPlayer('owen')">شراء</button>
+            <div id="owen-owned-badge" style="text-align:center; margin-top:10px;"></div>
+        </div>
+        <button class="btn btn-outline mt-10" onclick="showScreen('screen-main-menu'); refreshMainMenu();">العودة للقائمة</button>
+    </div>
+
+    <!-- SCREEN: MATCH SETUP -->
+    <div class="screen" id="screen-match-setup">
+        <div class="header"><div class="logo">⚔️ إعداد المباراة</div></div>
+        <div class="card">
+            <div class="card-header">🤖 اختر صعوبة الخصم</div>
+            <div class="diff-grid" id="diff-grid">
+                <button class="diff-btn easy active" data-diff="easy" onclick="selectDifficulty('easy',this)">😊 سهل</button>
+                <button class="diff-btn medium" data-diff="medium" onclick="selectDifficulty('medium',this)">😐 متوسط</button>
+                <button class="diff-btn hard" data-diff="hard" onclick="selectDifficulty('hard',this)">😤 صعب</button>
+                <button class="diff-btn legendary" data-diff="legendary" onclick="selectDifficulty('legendary',this)">👑 أسطوري</button>
+            </div>
+            <p class="mt-10" style="font-size:0.8rem;color:var(--text-secondary);">فريقك: <strong id="setup-my-team"></strong> | الخصم: <strong id="setup-opp-team"></strong></p>
+            <button class="btn btn-gold mt-10" onclick="startMatch()">🔥 بدء المباراة</button>
+            <button class="btn btn-outline mt-10" onclick="showScreen('screen-main-menu')">العودة</button>
+        </div>
+    </div>
+
+    <!-- SCREEN: MATCH LIVE -->
+    <div class="screen" id="screen-match">
+        <div class="match-header-bar">
+            <div class="match-team">
+                <div class="team-crest" id="match-my-crest">🟦</div>
+                <div class="team-name-small" id="match-my-name">فريقي</div>
+            </div>
+            <div class="match-score">
+                <span id="match-my-score">0</span> - <span id="match-opp-score">0</span>
+            </div>
+            <div class="match-team">
+                <div class="team-crest" id="match-opp-crest">🟥</div>
+                <div class="team-name-small" id="match-opp-name">الخصم</div>
+            </div>
+        </div>
+        <div style="text-align:center;">
+            <span class="match-time-display">⏱️ <span id="match-time">00:00</span> | <span class="half-indicator" id="half-indicator">الشوط الأول</span></span>
+        </div>
+        <div class="commentary-box" id="commentary-box">
+            <p style="color:var(--text-secondary);text-align:center;">🎙️ انطلاق المباراة...</p>
+        </div>
+        <div class="flex-row mt-10" style="gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-blue" onclick="toggleSubPanel()" id="btn-sub-toggle">🔄 تبديل لاعب</button>
+            <button class="btn btn-sm btn-outline" onclick="skipMatch()">⏩ تخطي المباراة</button>
+            <button class="btn btn-sm btn-danger" onclick="forfeitMatch()">🏳️ استسلام</button>
+        </div>
+        <div class="sub-panel" id="sub-panel">
+            <p style="font-weight:700;margin-bottom:6px;">🔄 تبديل لاعب (اختر لاعب ليخرج وآخر ليدخل)</p>
+            <div class="sub-row">
+                <span style="font-size:0.8rem;">⬅️ يخرج:</span>
+                <select class="sub-select" id="sub-out"></select>
+                <span style="font-size:0.8rem;">⬅️ يدخل:</span>
+                <select class="sub-select" id="sub-in"></select>
+                <button class="btn btn-sm btn-green" onclick="performSubstitution()">تنفيذ</button>
+            </div>
+            <p style="font-size:0.7rem;color:var(--text-secondary);">التبديلات المتبقية: <strong id="subs-remaining">3</strong></p>
+        </div>
+        <div id="match-red-card-warning" style="display:none;background:rgba(231,76,60,0.2);padding:8px;border-radius:8px;margin-top:8px;text-align:center;color:#e74c3c;font-weight:700;">
+            🟥 تم طرد لاعب! فريقك يلعب منقوصاً
+        </div>
+    </div>
+
+    <!-- SCREEN: POST MATCH -->
+    <div class="screen" id="screen-post-match">
+        <div class="header">
+            <div class="logo" id="result-emoji">🏆</div>
+            <div class="subtitle" id="result-text">نتيجة المباراة</div>
+        </div>
+        <div class="card text-center">
+            <div style="font-size:3rem;font-weight:900;" id="result-score">0 - 0</div>
+            <p style="color:var(--text-secondary);">الأهداف المسجلة بواسطة المهاجمين:</p>
+            <div id="goal-scorers-list" style="margin:10px 0;font-weight:600;"></div>
+            <div id="result-coins" style="font-size:1.2rem;margin:10px 0;"></div>
+            <div id="result-extra" style="font-size:0.8rem;color:var(--text-secondary);"></div>
+            <button class="btn btn-gold mt-10" onclick="showScreen('screen-main-menu');refreshMainMenu();">العودة للقائمة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== DATA ====================
+    const TEAMS_DB = [
+        { id: 'barcelona', name: 'برشلونة', league: 'الدوري الإسباني', emoji: '🔵🔴', crest: '🟦', players: [
+            { name: 'تير شتيغن', pos: 'GK', number: 1 }, { name: 'كوندي', pos: 'CB', number: 23 }, { name: 'أراوخو', pos: 'CB', number: 4 }, { name: 'باكدي', pos: 'LB', number: 3 }, { name: 'كانسيلو', pos: 'RB', number: 2 }, { name: 'بيدري', pos: 'CM', number: 8 }, { name: 'غوندوغان', pos: 'CM', number: 22 }, { name: 'دي يونغ', pos: 'CM', number: 21 }, { name: 'لامين يامال', pos: 'RW', number: 27 }, { name: 'ليفاندوفسكي', pos: 'ST', number: 9 }, { name: 'فيران توريس', pos: 'LW', number: 7 }, { name: 'رافينيا', pos: 'RW', number: 11 }, { name: 'جواو فيليكس', pos: 'ST', number: 14 }, { name: 'روميو', pos: 'CM', number: 18 },
+        ]},
+        { id: 'realmadrid', name: 'ريال مدريد', league: 'الدوري الإسباني', emoji: '⚪👑', crest: '🟥', players: [
+            { name: 'كورتوا', pos: 'GK', number: 1 }, { name: 'روديغر', pos: 'CB', number: 22 }, { name: 'ميليتاو', pos: 'CB', number: 3 }, { name: 'ميندي', pos: 'LB', number: 23 }, { name: 'كارفاخال', pos: 'RB', number: 2 }, { name: 'بيلينغهام', pos: 'CM', number: 5 }, { name: 'فالفيردي', pos: 'CM', number: 15 }, { name: 'كروس', pos: 'CM', number: 8 }, { name: 'فينيسيوس', pos: 'LW', number: 7 }, { name: 'رودريغو', pos: 'RW', number: 11 }, { name: 'مبابي', pos: 'ST', number: 9 }, { name: 'خوسيلو', pos: 'ST', number: 14 }, { name: 'كامافينغا', pos: 'CM', number: 12 }, { name: 'ناتشو', pos: 'CB', number: 6 },
+        ]},
+        { id: 'mancity', name: 'مانشستر سيتي', league: 'الدوري الإنجليزي', emoji: '🔵⚪', crest: '🟦', players: [
+            { name: 'إيدرسون', pos: 'GK', number: 31 }, { name: 'دياز', pos: 'CB', number: 3 }, { name: 'ستونز', pos: 'CB', number: 5 }, { name: 'غفارديول', pos: 'LB', number: 24 }, { name: 'ووكر', pos: 'RB', number: 2 }, { name: 'رودري', pos: 'CM', number: 16 }, { name: 'دي بروين', pos: 'CM', number: 17 }, { name: 'برناردو', pos: 'CM', number: 20 }, { name: 'فودين', pos: 'LW', number: 47 }, { name: 'هالاند', pos: 'ST', number: 9 }, { name: 'دوكو', pos: 'RW', number: 11 }, { name: 'ألفاريز', pos: 'ST', number: 19 }, { name: 'غريليش', pos: 'LW', number: 10 }, { name: 'أكانجي', pos: 'CB', number: 25 },
+        ]},
+        { id: 'liverpool', name: 'ليفربول', league: 'الدوري الإنجليزي', emoji: '🔴🟡', crest: '🟥', players: [
+            { name: 'أليسون', pos: 'GK', number: 1 }, { name: 'فان دايك', pos: 'CB', number: 4 }, { name: 'كوناتي', pos: 'CB', number: 5 }, { name: 'روبرتسون', pos: 'LB', number: 26 }, { name: 'أرنولد', pos: 'RB', number: 66 }, { name: 'سوبوسلاي', pos: 'CM', number: 8 }, { name: 'ماك أليستر', pos: 'CM', number: 10 }, { name: 'جرافينبيرخ', pos: 'CM', number: 38 }, { name: 'دياز', pos: 'LW', number: 7 }, { name: 'صلاح', pos: 'RW', number: 11 }, { name: 'نونيز', pos: 'ST', number: 9 }, { name: 'جوتا', pos: 'ST', number: 20 }, { name: 'إليوت', pos: 'CM', number: 19 }, { name: 'غوميز', pos: 'CB', number: 2 },
+        ]},
+        { id: 'bayern', name: 'بايرن ميونخ', league: 'الدوري الألماني', emoji: '🔴⚪', crest: '🟥', players: [
+            { name: 'نوير', pos: 'GK', number: 1 }, { name: 'كيم', pos: 'CB', number: 3 }, { name: 'أوباميكانو', pos: 'CB', number: 2 }, { name: 'ديفيز', pos: 'LB', number: 19 }, { name: 'كيميتش', pos: 'RB', number: 6 }, { name: 'غوريتسكا', pos: 'CM', number: 8 }, { name: 'موسيالا', pos: 'CM', number: 42 }, { name: 'مولر', pos: 'CAM', number: 25 }, { name: 'كومان', pos: 'LW', number: 11 }, { name: 'كين', pos: 'ST', number: 9 }, { name: 'ساني', pos: 'RW', number: 10 }, { name: 'تشوبو موتينغ', pos: 'ST', number: 13 }, { name: 'لايمر', pos: 'CM', number: 27 }, { name: 'غويريرو', pos: 'LB', number: 22 },
+        ]},
+        { id: 'psg', name: 'باريس سان جيرمان', league: 'الدوري الفرنسي', emoji: '🔵🔴', crest: '🟦', players: [
+            { name: 'دوناروما', pos: 'GK', number: 99 }, { name: 'ماركينيوس', pos: 'CB', number: 5 }, { name: 'سكرينيار', pos: 'CB', number: 37 }, { name: 'هيرنانديز', pos: 'LB', number: 21 }, { name: 'حكيمي', pos: 'RB', number: 2 }, { name: 'فيتينيا', pos: 'CM', number: 17 }, { name: 'أوغارتي', pos: 'CM', number: 4 }, { name: 'زائير إيمري', pos: 'CM', number: 33 }, { name: 'مبابي', pos: 'LW', number: 7 }, { name: 'راموس', pos: 'ST', number: 9 }, { name: 'ديمبيلي', pos: 'RW', number: 10 }, { name: 'كولو مواني', pos: 'ST', number: 23 }, { name: 'أسينسيو', pos: 'LW', number: 11 }, { name: 'دانيلو', pos: 'CB', number: 15 },
+        ]},
+        { id: 'alhilal', name: 'الهلال', league: 'الدوري السعودي', emoji: '🔵⚪', crest: '🟦', players: [
+            { name: 'بونو', pos: 'GK', number: 37 }, { name: 'كوليبالي', pos: 'CB', number: 3 }, { name: 'البليهي', pos: 'CB', number: 5 }, { name: 'لودي', pos: 'LB', number: 6 }, { name: 'عبد الحميد', pos: 'RB', number: 66 }, { name: 'سافيتش', pos: 'CM', number: 22 }, { name: 'نيفيز', pos: 'CM', number: 8 }, { name: 'ميشايل', pos: 'CM', number: 96 }, { name: 'مالكوم', pos: 'LW', number: 77 }, { name: 'ميتروفيتش', pos: 'ST', number: 9 }, { name: 'الدوسري', pos: 'RW', number: 29 }, { name: 'الشهري', pos: 'ST', number: 11 }, { name: 'كنو', pos: 'CM', number: 28 }, { name: 'تمبكتي', pos: 'CB', number: 87 },
+        ]},
+        { id: 'alnassr', name: 'النصر', league: 'الدوري السعودي', emoji: '🟡🔵', crest: '🟨', players: [
+            { name: 'أوسبينا', pos: 'GK', number: 25 }, { name: 'لابورت', pos: 'CB', number: 27 }, { name: 'العمري', pos: 'CB', number: 78 }, { name: 'تيليس', pos: 'LB', number: 15 }, { name: 'الغنام', pos: 'RB', number: 2 }, { name: 'بروزوفيتش', pos: 'CM', number: 77 }, { name: 'أوتافيو', pos: 'CM', number: 25 }, { name: 'فوفانا', pos: 'CM', number: 6 }, { name: 'ماني', pos: 'LW', number: 10 }, { name: 'رونالدو', pos: 'ST', number: 7 }, { name: 'تاليسكا', pos: 'RW', number: 94 }, { name: 'غريب', pos: 'ST', number: 29 }, { name: 'الخيبري', pos: 'CM', number: 17 }, { name: 'آل فتيل', pos: 'CB', number: 4 },
+        ]}
+    ];
+
+    const FORMATIONS = {
+        '4-3-3': { name: '4-3-3', slots: [
+            { id: 'gk1', x: 50, y: 88, type: 'GK', label: 'GK' }, { id: 'cb1', x: 28, y: 68, type: 'CB', label: 'CB' }, { id: 'cb2', x: 72, y: 68, type: 'CB', label: 'CB' }, { id: 'lb1', x: 10, y: 58, type: 'LB', label: 'LB' }, { id: 'rb1', x: 90, y: 58, type: 'RB', label: 'RB' }, { id: 'cm1', x: 22, y: 38, type: 'CM', label: 'CM' }, { id: 'cm2', x: 50, y: 42, type: 'CM', label: 'CM' }, { id: 'cm3', x: 78, y: 38, type: 'CM', label: 'CM' }, { id: 'lw1', x: 15, y: 16, type: 'LW', label: 'LW' }, { id: 'st1', x: 50, y: 12, type: 'ST', label: 'ST' }, { id: 'rw1', x: 85, y: 16, type: 'RW', label: 'RW' },
+        ]},
+        '4-4-2': { name: '4-4-2', slots: [
+            { id: 'gk1', x: 50, y: 88, type: 'GK', label: 'GK' }, { id: 'cb1', x: 28, y: 68, type: 'CB', label: 'CB' }, { id: 'cb2', x: 72, y: 68, type: 'CB', label: 'CB' }, { id: 'lb1', x: 10, y: 58, type: 'LB', label: 'LB' }, { id: 'rb1', x: 90, y: 58, type: 'RB', label: 'RB' }, { id: 'lm1', x: 10, y: 35, type: 'LM', label: 'LM' }, { id: 'cm1', x: 35, y: 38, type: 'CM', label: 'CM' }, { id: 'cm2', x: 65, y: 38, type: 'CM', label: 'CM' }, { id: 'rm1', x: 90, y: 35, type: 'RM', label: 'RM' }, { id: 'st1', x: 35, y: 12, type: 'ST', label: 'ST' }, { id: 'st2', x: 65, y: 12, type: 'ST', label: 'ST' },
+        ]},
+        '3-5-2': { name: '3-5-2', slots: [
+            { id: 'gk1', x: 50, y: 88, type: 'GK', label: 'GK' }, { id: 'cb1', x: 20, y: 68, type: 'CB', label: 'CB' }, { id: 'cb2', x: 50, y: 70, type: 'CB', label: 'CB' }, { id: 'cb3', x: 80, y: 68, type: 'CB', label: 'CB' }, { id: 'lm1', x: 8, y: 42, type: 'LM', label: 'LM' }, { id: 'cm1', x: 30, y: 40, type: 'CM', label: 'CM' }, { id: 'cm2', x: 70, y: 40, type: 'CM', label: 'CM' }, { id: 'rm1', x: 92, y: 42, type: 'RM', label: 'RM' }, { id: 'st1', x: 35, y: 12, type: 'ST', label: 'ST' }, { id: 'st2', x: 65, y: 12, type: 'ST', label: 'ST' }, { id: 'cam1', x: 50, y: 24, type: 'CAM', label: 'CAM' },
+        ]},
+        '4-2-3-1': { name: '4-2-3-1', slots: [
+            { id: 'gk1', x: 50, y: 88, type: 'GK', label: 'GK' }, { id: 'cb1', x: 28, y: 68, type: 'CB', label: 'CB' }, { id: 'cb2', x: 72, y: 68, type: 'CB', label: 'CB' }, { id: 'lb1', x: 10, y: 58, type: 'LB', label: 'LB' }, { id: 'rb1', x: 90, y: 58, type: 'RB', label: 'RB' }, { id: 'cdm1', x: 35, y: 48, type: 'CDM', label: 'CDM' }, { id: 'cdm2', x: 65, y: 48, type: 'CDM', label: 'CDM' }, { id: 'lw1', x: 12, y: 28, type: 'LW', label: 'LW' }, { id: 'cam1', x: 50, y: 26, type: 'CAM', label: 'CAM' }, { id: 'rw1', x: 88, y: 28, type: 'RW', label: 'RW' }, { id: 'st1', x: 50, y: 10, type: 'ST', label: 'ST' },
+        ]},
+        '5-3-2': { name: '5-3-2', slots: [
+            { id: 'gk1', x: 50, y: 88, type: 'GK', label: 'GK' }, { id: 'cb1', x: 18, y: 68, type: 'CB', label: 'CB' }, { id: 'cb2', x: 50, y: 70, type: 'CB', label: 'CB' }, { id: 'cb3', x: 82, y: 68, type: 'CB', label: 'CB' }, { id: 'lwb1', x: 5, y: 50, type: 'LWB', label: 'LWB' }, { id: 'rwb1', x: 95, y: 50, type: 'RWB', label: 'RWB' }, { id: 'cm1', x: 25, y: 35, type: 'CM', label: 'CM' }, { id: 'cm2', x: 50, y: 38, type: 'CM', label: 'CM' }, { id: 'cm3', x: 75, y: 35, type: 'CM', label: 'CM' }, { id: 'st1', x: 35, y: 10, type: 'ST', label: 'ST' }, { id: 'st2', x: 65, y: 10, type: 'ST', label: 'ST' },
+        ]}
+    };
+
+    // Special shop player
+    const SHOP_PLAYER = {
+        id: 'owen',
+        name: 'مايكل أوين',
+        pos: 'ST',
+        number: 10,
+        stats: { shooting: 200, passing: 190, speed: 180, power: 124, stamina: 100, finishing: 200, longShot: 109, jumping: 70 },
+        trait: 'حرية الحركة',
+        price: 1000000
+    };
+
+    // ==================== STATE ====================
+    let currentUser = null;
+    let userTeam = null;
+    let selectedTeamData = null;
+    let selectedFormation = '4-3-3';
+    let selectedPlayerSlot = null;
+    let matchRunning = false;
+    let matchInterval = null;
+    let matchState = null;
+    let difficulty = 'easy';
+    let allUsers = JSON.parse(localStorage.getItem('fc_mobile_users') || '{}');
+    let playerAssignments = {};
+    let coins = 1000;
+    let substitutionsRemaining = 3;
+    let myRedCardCount = 0;
+    let oppRedCardCount = 0;
+    let ownedOwen = false; // local tracking
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.add('active');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        t.style.animation = 'none';
+        t.offsetHeight;
+        t.style.animation = 'toastIn 0.3s ease, toastOut 0.3s ease 2s forwards';
+        setTimeout(() => { t.style.display = 'none'; }, 2300);
+    }
+
+    function saveAllUsers() { localStorage.setItem('fc_mobile_users', JSON.stringify(allUsers)); }
+    function getPosCategory(pos) {
+        if (pos === 'GK') return 'gk';
+        if (['CB','LB','RB','LWB','RWB'].includes(pos)) return 'def';
+        if (['CM','CDM','CAM','LM','RM'].includes(pos)) return 'mid';
+        return 'att';
+    }
+    function getRandomOpponent() {
+        const others = TEAMS_DB.filter(t => t.id !== (userTeam?.teamData?.id || ''));
+        return others[Math.floor(Math.random() * others.length)];
+    }
+
+    // AUTH
+    function login() {
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value.trim();
+        if (!username || !password) return showToast('⚠️ يرجى إدخال جميع البيانات');
+        if (!allUsers[username]) return showToast('❌ المستخدم غير موجود');
+        if (allUsers[username].password !== password) return showToast('❌ كلمة المرور خاطئة');
+        currentUser = username;
+        loadUserData();
+        if (userTeam && userTeam.teamData) {
+            refreshMainMenu();
+            showScreen('screen-main-menu');
+        } else {
+            buildTeamSelection();
+            showScreen('screen-team-select');
+        }
+        showToast('✅ أهلاً بك، ' + username + '!');
+        localStorage.setItem('fc_mobile_current_user', currentUser);
+    }
+
+    function register() {
+        const username = document.getElementById('reg-username').value.trim();
+        const password = document.getElementById('reg-password').value.trim();
+        const confirm = document.getElementById('reg-password-confirm').value.trim();
+        if (!username || !password || !confirm) return showToast('⚠️ يرجى إدخال جميع البيانات');
+        if (password !== confirm) return showToast('❌ كلمتا المرور غير متطابقتين');
+        if (allUsers[username]) return showToast('❌ اسم المستخدم موجود مسبقاً');
+        if (password.length < 3) return showToast('❌ كلمة المرور قصيرة جداً');
+        allUsers[username] = { password, teamData: null, customName: '', formation: '4-3-3', playerAssignments: {}, coins: 1000, ownedPlayers: [] };
+        saveAllUsers();
+        showToast('✅ تم إنشاء الحساب بنجاح!');
+        document.getElementById('reg-username').value = '';
+        document.getElementById('reg-password').value = '';
+        document.getElementById('reg-password-confirm').value = '';
+        document.getElementById('login-username').value = username;
+        document.getElementById('login-password').value = '';
+        showScreen('screen-login');
+    }
+
+    function loadUserData() {
+        if (!currentUser || !allUsers[currentUser]) return;
+        const ud = allUsers[currentUser];
+        userTeam = {
+            teamData: ud.teamData ? TEAMS_DB.find(t => t.id === ud.teamData.id) || null : null,
+            customName: ud.customName || '',
+            formation: ud.formation || '4-3-3',
+            playerAssignments: ud.playerAssignments || {},
+            coins: ud.coins || 1000,
+            ownedPlayers: ud.ownedPlayers || []
+        };
+        selectedFormation = userTeam.formation;
+        playerAssignments = userTeam.playerAssignments || {};
+        coins = userTeam.coins;
+        selectedTeamData = userTeam.teamData;
+        ownedOwen = userTeam.ownedPlayers.includes('owen');
+        // Add Owen to team players if owned and not already there
+        if (ownedOwen && userTeam.teamData) {
+            const hasOwen = userTeam.teamData.players.some(p => p.name === SHOP_PLAYER.name);
+            if (!hasOwen) {
+                userTeam.teamData.players.push({
+                    name: SHOP_PLAYER.name,
+                    pos: SHOP_PLAYER.pos,
+                    number: SHOP_PLAYER.number,
+                    isSpecial: true
+                });
+            }
+        }
+    }
+
+    function saveUserData() {
+        if (!currentUser) return;
+        if (!allUsers[currentUser]) allUsers[currentUser] = {};
+        allUsers[currentUser].teamData = userTeam?.teamData || null;
+        allUsers[currentUser].customName = userTeam?.customName || '';
+        allUsers[currentUser].formation = selectedFormation;
+        allUsers[currentUser].playerAssignments = playerAssignments;
+        allUsers[currentUser].coins = coins;
+        allUsers[currentUser].ownedPlayers = userTeam?.ownedPlayers || [];
+        saveAllUsers();
+    }
+
+    function resetSession() {
+        currentUser = null;
+        userTeam = null;
+        selectedTeamData = null;
+        playerAssignments = {};
+        coins = 1000;
+        selectedFormation = '4-3-3';
+        selectedPlayerSlot = null;
+        ownedOwen = false;
+        stopMatch();
+    }
+
+    // TEAM SELECTION
+    function buildTeamSelection() {
+        const grid = document.getElementById('team-grid');
+        grid.innerHTML = '';
+        selectedTeamData = null;
+        document.getElementById('btn-confirm-team').disabled = true;
+        document.getElementById('custom-team-name').value = '';
+        document.getElementById('coins-top').textContent = coins;
+        TEAMS_DB.forEach(team => {
+            const card = document.createElement('div');
+            card.className = 'team-card';
+            card.innerHTML = `<div class="team-emoji">${team.emoji}</div><div class="team-name">${team.name}</div><div class="team-league">${team.league}</div>`;
+            card.onclick = () => {
+                document.querySelectorAll('.team-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedTeamData = team;
+                document.getElementById('btn-confirm-team').disabled = false;
+            };
+            grid.appendChild(card);
+        });
+    }
+
+    function confirmTeam() {
+        if (!selectedTeamData) return showToast('⚠️ اختر فريقاً أولاً');
+        const customName = document.getElementById('custom-team-name').value.trim();
+        if (!customName) return showToast('⚠️ يرجى تسمية فريقك');
+        if (!currentUser) return showToast('⚠️ خطأ في الجلسة');
+        userTeam = {
+            teamData: JSON.parse(JSON.stringify(selectedTeamData)),
+            customName: customName,
+            formation: '4-3-3',
+            playerAssignments: {},
+            coins: 1000,
+            ownedPlayers: []
+        };
+        if (ownedOwen) {
+            userTeam.ownedPlayers.push('owen');
+            userTeam.teamData.players.push({ name: SHOP_PLAYER.name, pos: SHOP_PLAYER.pos, number: SHOP_PLAYER.number, isSpecial: true });
+        }
+        selectedFormation = '4-3-3';
+        playerAssignments = {};
+        coins = 1000;
+        autoAssignPlayers();
+        saveUserData();
+        refreshMainMenu();
+        showScreen('screen-main-menu');
+        showToast('✅ تم إنشاء فريقك: ' + customName);
+    }
+
+    function autoAssignPlayers() {
+        if (!userTeam?.teamData) return;
+        const slots = FORMATIONS[selectedFormation].slots;
+        const players = [...userTeam.teamData.players];
+        playerAssignments = {};
+        const used = new Set();
+        slots.forEach(slot => {
+            const matching = players.filter(p => !used.has(p.number) && p.pos === slot.type);
+            let pick;
+            if (matching.length) pick = matching[0];
+            else {
+                const byCat = players.filter(p => !used.has(p.number) && getPosCategory(p.pos) === getPosCategory(slot.type));
+                pick = byCat.length ? byCat[0] : players.filter(p => !used.has(p.number))[0] || players[0];
+            }
+            if (pick) { used.add(pick.number); playerAssignments[slot.id] = players.indexOf(pick); }
+        });
+    }
+
+    // MAIN MENU & FORMATION EDITOR
+    function refreshMainMenu() {
+        if (!userTeam?.teamData) return;
+        document.getElementById('display-team-name').textContent = userTeam.customName;
+        document.getElementById('display-team-original').textContent = userTeam.teamData.emoji + ' ' + userTeam.teamData.name;
+        document.getElementById('coins-main').textContent = coins;
+        document.getElementById('formation-select').value = selectedFormation;
+        document.getElementById('formation-name-display').textContent = FORMATIONS[selectedFormation].name;
+        selectedPlayerSlot = null;
+        document.getElementById('selected-player-name').textContent = 'لا يوجد';
+        renderPitch();
+    }
+
+    function renderPitch() {
+        const pitch = document.getElementById('pitch-editor');
+        pitch.innerHTML = '';
+        const slots = FORMATIONS[selectedFormation].slots;
+        const players = userTeam?.teamData?.players || [];
+        slots.forEach(slot => {
+            const pIndex = playerAssignments[slot.id];
+            const player = (pIndex !== undefined && players[pIndex]) ? players[pIndex] : { name: '?', pos: slot.type, number: 0 };
+            const el = document.createElement('div');
+            el.className = `pitch-player ${getPosCategory(slot.type)}`;
+            if (selectedPlayerSlot === slot.id) el.classList.add('selected-player');
+            el.style.left = slot.x + '%'; el.style.top = slot.y + '%'; el.style.transform = 'translate(-50%, -50%)';
+            el.title = player.name + ' (' + player.pos + ')';
+            el.textContent = player.number || slot.label;
+            el.onclick = (e) => { e.stopPropagation(); handleSlotClick(slot.id); };
+            pitch.appendChild(el);
+        });
+        const label = document.createElement('div'); label.className = 'formation-label'; label.textContent = FORMATIONS[selectedFormation].name; pitch.appendChild(label);
+        document.getElementById('formation-name-display').textContent = FORMATIONS[selectedFormation].name;
+    }
+
+    function handleSlotClick(slotId) {
+        if (selectedPlayerSlot === null) {
+            selectedPlayerSlot = slotId;
+            const pIndex = playerAssignments[slotId];
+            const players = userTeam?.teamData?.players || [];
+            const player = (pIndex !== undefined && players[pIndex]) ? players[pIndex] : null;
+            document.getElementById('selected-player-name').textContent = player ? player.name + ' (' + player.pos + ')' : 'فارغ';
+            renderPitch();
+        } else if (selectedPlayerSlot === slotId) {
+            selectedPlayerSlot = null;
+            document.getElementById('selected-player-name').textContent = 'لا يوجد';
+            renderPitch();
+        } else {
+            const temp = playerAssignments[selectedPlayerSlot];
+            playerAssignments[selectedPlayerSlot] = playerAssignments[slotId];
+            playerAssignments[slotId] = temp;
+            if (playerAssignments[selectedPlayerSlot] === undefined) delete playerAssignments[selectedPlayerSlot];
+            if (playerAssignments[slotId] === undefined) delete playerAssignments[slotId];
+            selectedPlayerSlot = null;
+            document.getElementById('selected-player-name').textContent = 'لا يوجد';
+            saveUserData();
+            renderPitch();
+            showToast('✅ تم تبديل المراكز');
+        }
+    }
+
+    function changeFormation() {
+        selectedFormation = document.getElementById('formation-select').value;
+        autoAssignPlayers();
+        selectedPlayerSlot = null;
+        document.getElementById('selected-player-name').textContent = 'لا يوجد';
+        saveUserData();
+        renderPitch();
+    }
+
+    // SHOP
+    function openShop() {
+        if (!userTeam?.teamData) return showToast('⚠️ لا يوجد فريق');
+        updateShopUI();
+        showScreen('screen-shop');
+    }
+
+    function updateShopUI() {
+        const btn = document.getElementById('btn-buy-owen');
+        const badge = document.getElementById('owen-owned-badge');
+        if (ownedOwen || (userTeam?.ownedPlayers?.includes('owen'))) {
+            btn.disabled = true;
+            btn.textContent = 'تم الشراء';
+            badge.innerHTML = '<span class="owned-badge">✅ مملوك بالفعل</span>';
+        } else {
+            btn.disabled = false;
+            btn.textContent = 'شراء';
+            badge.innerHTML = '';
+        }
+    }
+
+    function buyPlayer(playerId) {
+        if (playerId !== 'owen') return;
+        if (!userTeam?.teamData) return showToast('⚠️ لا يوجد فريق');
+        if (ownedOwen || userTeam.ownedPlayers.includes('owen')) return showToast('⚠️ أنت تمتلك مايكل أوين بالفعل');
+        if (coins < SHOP_PLAYER.price) return showToast('❌ العملات غير كافية! تحتاج 1,000,000 🪙');
+        coins -= SHOP_PLAYER.price;
+        userTeam.coins = coins;
+        if (!userTeam.ownedPlayers) userTeam.ownedPlayers = [];
+        userTeam.ownedPlayers.push('owen');
+        ownedOwen = true;
+        // Add player to team
+        userTeam.teamData.players.push({
+            name: SHOP_PLAYER.name,
+            pos: SHOP_PLAYER.pos,
+            number: SHOP_PLAYER.number,
+            isSpecial: true
+        });
+        saveUserData();
+        updateShopUI();
+        document.getElementById('coins-main').textContent = coins;
+        showToast('🎉 تم شراء مايكل أوين! يمكنك استخدامه في التشكيلة الآن.');
+    }
+
+    // MATCH SETUP
+    function openMatchSetup() {
+        if (!userTeam?.teamData) return showToast('⚠️ لا يوجد فريق');
+        document.getElementById('setup-my-team').textContent = userTeam.customName;
+        const opp = getRandomOpponent();
+        document.getElementById('setup-opp-team').textContent = opp.name;
+        document.getElementById('setup-opp-team').dataset.oppId = opp.id;
+        difficulty = 'easy';
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector('.diff-btn.easy')?.classList.add('active');
+        showScreen('screen-match-setup');
+    }
+
+    function selectDifficulty(diff, btn) {
+        difficulty = diff;
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    // MATCH ENGINE (same as before, omitted for brevity but present in full code)
+    // ... (full match engine code identical to previous version) ...
+
+    // Including the match engine fully here to ensure completeness
+    function startMatch() {
+        if (!userTeam?.teamData) return;
+        const oppId = document.getElementById('setup-opp-team').dataset.oppId;
+        const oppTeam = TEAMS_DB.find(t => t.id === oppId) || getRandomOpponent();
+        substitutionsRemaining = 3; myRedCardCount = 0; oppRedCardCount = 0;
+        matchState = {
+            myTeam: userTeam, oppTeam: oppTeam, myScore: 0, oppScore: 0, matchTime: 0, half: 1, isRunning: true, paused: false,
+            difficulty: difficulty, myGoalScorers: [], oppGoalScorers: [], commentary: [],
+            myPlayersOnPitch: {...playerAssignments}, myBench: getBenchPlayers(),
+            oppPlayersOnPitch: getOppStartingXI(oppTeam), myRedCards: [], oppRedCards: [], myInjuries: [], oppInjuries: [], eventsProcessed: 0,
+        };
+        matchRunning = true;
+        document.getElementById('match-my-crest').textContent = userTeam.teamData.crest || '🟦';
+        document.getElementById('match-my-name').textContent = userTeam.customName;
+        document.getElementById('match-opp-crest').textContent = oppTeam.crest || '🟥';
+        document.getElementById('match-opp-name').textContent = oppTeam.name;
+        document.getElementById('match-my-score').textContent = '0';
+        document.getElementById('match-opp-score').textContent = '0';
+        document.getElementById('match-time').textContent = '00:00';
+        document.getElementById('half-indicator').textContent = 'الشوط الأول';
+        document.getElementById('commentary-box').innerHTML = '<p style="color:var(--text-secondary);text-align:center;">🎙️ صافرة البداية! المباراة تنطلق...</p>';
+        document.getElementById('sub-panel').classList.remove('open');
+        document.getElementById('match-red-card-warning').style.display = 'none';
+        document.getElementById('btn-sub-toggle').textContent = '🔄 تبديل لاعب';
+        populateSubSelects();
+        showScreen('screen-match');
+        runMatchLoop();
+    }
+
+    function getBenchPlayers() {
+        if (!userTeam?.teamData) return [];
+        const usedIndices = new Set(Object.values(playerAssignments).filter(v => v !== undefined));
+        return userTeam.teamData.players.filter((_, i) => !usedIndices.has(i));
+    }
+    function getOppStartingXI(oppTeam) {
+        const assignments = {};
+        const slots = FORMATIONS[selectedFormation].slots;
+        const used = new Set();
+        slots.forEach(slot => {
+            const matching = oppTeam.players.filter(p => !used.has(p.number) && p.pos === slot.type);
+            let pick;
+            if (matching.length) pick = matching[0];
+            else { const any = oppTeam.players.filter(p => !used.has(p.number)); pick = any.length ? any[0] : oppTeam.players[0]; }
+            if (pick) { used.add(pick.number); assignments[slot.id] = oppTeam.players.indexOf(pick); }
+        });
+        return assignments;
+    }
+    function populateSubSelects() {
+        const outSelect = document.getElementById('sub-out'); const inSelect = document.getElementById('sub-in');
+        outSelect.innerHTML = ''; inSelect.innerHTML = '';
+        const players = userTeam?.teamData?.players || [];
+        const onPitchIndices = new Set(Object.values(matchState?.myPlayersOnPitch || playerAssignments).filter(v => v !== undefined));
+        const bench = getBenchPlayers();
+        onPitchIndices.forEach(idx => {
+            if (players[idx] && !matchState?.myRedCards?.includes(idx) && !matchState?.myInjuries?.includes(idx)) {
+                const opt = document.createElement('option'); opt.value = idx; opt.textContent = players[idx].name + ' (' + players[idx].pos + ')'; outSelect.appendChild(opt);
+            }
+        });
+        bench.forEach((p) => {
+            const actualIdx = userTeam.teamData.players.indexOf(p);
+            if (!matchState?.myRedCards?.includes(actualIdx) && !matchState?.myInjuries?.includes(actualIdx)) {
+                const opt = document.createElement('option'); opt.value = actualIdx; opt.textContent = p.name + ' (' + p.pos + ')'; inSelect.appendChild(opt);
+            }
+        });
+        document.getElementById('subs-remaining').textContent = substitutionsRemaining;
+    }
+    function toggleSubPanel() {
+        const panel = document.getElementById('sub-panel');
+        if (panel.classList.contains('open')) { panel.classList.remove('open'); document.getElementById('btn-sub-toggle').textContent = '🔄 تبديل لاعب'; }
+        else {
+            if (substitutionsRemaining <= 0) { showToast('⚠️ لا توجد تبديلات متبقية'); return; }
+            populateSubSelects(); panel.classList.add('open'); document.getElementById('btn-sub-toggle').textContent = '❌ إغلاق التبديلات';
+        }
+    }
+    function performSubstitution() {
+        if (substitutionsRemaining <= 0) return showToast('⚠️ لا توجد تبديلات متبقية');
+        const outIdx = parseInt(document.getElementById('sub-out').value);
+        const inIdx = parseInt(document.getElementById('sub-in').value);
+        if (isNaN(outIdx) || isNaN(inIdx)) return showToast('⚠️ اختر لاعبين للتبديل');
+        if (outIdx === inIdx) return showToast('⚠️ لا يمكن تبديل نفس اللاعب');
+        for (const [slotId, pIdx] of Object.entries(matchState.myPlayersOnPitch)) {
+            if (pIdx === outIdx) {
+                matchState.myPlayersOnPitch[slotId] = inIdx;
+                substitutionsRemaining--;
+                addCommentary('🔄 تبديل! خروج ' + (userTeam.teamData.players[outIdx]?.name || 'لاعب') + ' ودخول ' + (userTeam.teamData.players[inIdx]?.name || 'لاعب'));
+                document.getElementById('subs-remaining').textContent = substitutionsRemaining;
+                populateSubSelects();
+                if (substitutionsRemaining <= 0) { document.getElementById('sub-panel').classList.remove('open'); document.getElementById('btn-sub-toggle').textContent = '🔄 تبديل لاعب'; }
+                return;
+            }
+        }
+        showToast('⚠️ اللاعب المختار ليس في الملعب');
+    }
+    function addCommentary(text, type='normal') {
+        if (!matchState) return;
+        const timeStr = formatGameTime(matchState.matchTime);
+        matchState.commentary.unshift({text, type, time: timeStr});
+        if (matchState.commentary.length > 50) matchState.commentary.length = 50;
+        renderCommentary();
+    }
+    function renderCommentary() {
+        const box = document.getElementById('commentary-box');
+        if (!matchState) return;
+        box.innerHTML = matchState.commentary.slice(0,30).map(c => `<div class="commentary-entry ${c.type}"><span class="time-stamp">${c.time}</span> ${c.text}</div>`).join('');
+    }
+    function formatGameTime(minutes) { const m = Math.floor(minutes); const s = Math.floor((minutes-m)*60); return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
+    function runMatchLoop() {
+        if (matchInterval) clearInterval(matchInterval);
+        matchInterval = setInterval(() => {
+            if (!matchRunning || !matchState || matchState.paused) return;
+            matchState.matchTime += 0.7 + Math.random()*1.3;
+            if (matchState.matchTime >= 45 && matchState.half === 1) {
+                matchState.matchTime = 45; matchState.half = 2; document.getElementById('half-indicator').textContent = 'الشوط الثاني';
+                addCommentary('⏸️ نهاية الشوط الأول. استراحة قصيرة...'); matchState.paused = true;
+                setTimeout(() => { if(matchState && matchRunning) { matchState.paused = false; matchState.matchTime = 45; addCommentary('▶️ انطلاق الشوط الثاني!'); } }, 1500);
+            }
+            if (matchState.matchTime >= 90 && matchState.half === 2) { matchState.matchTime = 90; endMatch(); return; }
+            updateMatchDisplay(); processRandomEvent();
+        }, 800);
+    }
+    function updateMatchDisplay() {
+        if (!matchState) return;
+        document.getElementById('match-time').textContent = formatGameTime(Math.min(matchState.matchTime,90));
+        document.getElementById('half-indicator').textContent = matchState.half===1?'الشوط الأول':'الشوط الثاني';
+        document.getElementById('match-my-score').textContent = matchState.myScore;
+        document.getElementById('match-opp-score').textContent = matchState.oppScore;
+        if (matchState.myRedCards.length>0) document.getElementById('match-red-card-warning').style.display='block';
+    }
+    function processRandomEvent() {
+        if (!matchState || matchState.paused) return;
+        matchState.eventsProcessed++;
+        if (matchState.eventsProcessed % 3 !== 0) return;
+        const rand = Math.random();
+        const mult = { easy:0.35, medium:0.7, hard:1.1, legendary:1.6 }[difficulty]||0.7;
+        const myEff = Math.max(0.3, (11 - matchState.myRedCards.length - matchState.myInjuries.length)/11);
+        const oppEff = Math.max(0.3, (11 - matchState.oppRedCards.length - matchState.oppInjuries.length)/11);
+        if (rand < 0.08*myEff*(1/mult)) scoreGoal('my');
+        else if (rand < 0.08*(myEff*(1/mult) + oppEff*mult)) scoreGoal('opp');
+        else if (rand < 0.12) issueCard();
+        else if (rand < 0.13) issueRedCard();
+        else if (rand < 0.16) issueInjury();
+        else addCommentary(['تمرير رائع...','تسديدة علت العارضة!','تدخل دفاعي قوي.','الحارس يتصدى!','كرة طولية...','استحواذ في الوسط.','عرضية خطيرة.','مراوغة رائعة.','ركلة ركنية.','خطأ قرب المنطقة.'][Math.floor(Math.random()*10)]);
+    }
+    function scoreGoal(side) {
+        if (!matchState) return;
+        const players = side==='my' ? (userTeam?.teamData?.players||[]) : (matchState.oppTeam?.players||[]);
+        const onPitch = side==='my' ? matchState.myPlayersOnPitch : matchState.oppPlayersOnPitch;
+        const attIndices = []; for(const [slotId,pIdx] of Object.entries(onPitch)) if(pIdx!==undefined && players[pIdx]) { const slot = FORMATIONS[selectedFormation].slots.find(s=>s.id===slotId); if(slot && ['ST','LW','RW','CF','CAM'].includes(slot.type)) attIndices.push(pIdx); }
+        if(attIndices.length===0) for(const pIdx of Object.values(onPitch)) if(pIdx!==undefined && players[pIdx]) attIndices.push(pIdx);
+        const scorerIdx = attIndices[Math.floor(Math.random()*attIndices.length)] || Object.values(onPitch)[0];
+        const scorerName = players[scorerIdx]?.name || 'لاعب';
+        if(side==='my') { matchState.myScore++; matchState.myGoalScorers.push({name:scorerName, time:matchState.matchTime}); addCommentary('⚽⚽⚽ جوووووووول! '+scorerName+' يسجل هدفاً رائعاً!','goal'); }
+        else { matchState.oppScore++; matchState.oppGoalScorers.push({name:scorerName, time:matchState.matchTime}); addCommentary('😞 هدف للخصم... '+scorerName+' يسجل في مرمانا.','goal'); }
+        updateMatchDisplay();
+    }
+    function issueCard() {
+        if(!matchState) return; const target = Math.random()<0.5?'my':'opp';
+        const players = target==='my'?(userTeam?.teamData?.players||[]):(matchState.oppTeam?.players||[]);
+        const onPitch = target==='my'?matchState.myPlayersOnPitch:matchState.oppPlayersOnPitch;
+        const indices = Object.values(onPitch).filter(v=>v!==undefined && players[v]); if(!indices.length) return;
+        const pIdx = indices[Math.floor(Math.random()*indices.length)]; addCommentary('🟨 بطاقة صفراء لـ '+players[pIdx]?.name,'card');
+    }
+    function issueRedCard() {
+        if(!matchState) return; const target = Math.random()<0.4?'my':'opp';
+        const players = target==='my'?(userTeam?.teamData?.players||[]):(matchState.oppTeam?.players||[]);
+        const onPitch = target==='my'?matchState.myPlayersOnPitch:matchState.oppPlayersOnPitch;
+        const indices = Object.values(onPitch).filter(v=>v!==undefined && players[v]); if(!indices.length) return;
+        const pIdx = indices[Math.floor(Math.random()*indices.length)]; const pName = players[pIdx]?.name||'لاعب';
+        if(target==='my') { matchState.myRedCards.push(pIdx); myRedCardCount++; for(const [slotId,p] of Object.entries(matchState.myPlayersOnPitch)) if(p===pIdx) delete matchState.myPlayersOnPitch[slotId]; }
+        else { matchState.oppRedCards.push(pIdx); oppRedCardCount++; for(const [slotId,p] of Object.entries(matchState.oppPlayersOnPitch)) if(p===pIdx) delete matchState.oppPlayersOnPitch[slotId]; }
+        addCommentary('🟥🟥 بطاقة حمراء! '+pName+' يُطرد!','red-card'); updateMatchDisplay(); populateSubSelects();
+    }
+    function issueInjury() {
+        if(!matchState) return; const target = Math.random()<0.5?'my':'opp';
+        const players = target==='my'?(userTeam?.teamData?.players||[]):(matchState.oppTeam?.players||[]);
+        const onPitch = target==='my'?matchState.myPlayersOnPitch:matchState.oppPlayersOnPitch;
+        const indices = Object.values(onPitch).filter(v=>v!==undefined && players[v] && !matchState.myRedCards?.includes(v) && !matchState.oppRedCards?.includes(v)); if(!indices.length) return;
+        const pIdx = indices[Math.floor(Math.random()*indices.length)]; const pName = players[pIdx]?.name||'لاعب';
+        if(target==='my') { matchState.myInjuries.push(pIdx); addCommentary('🤕 إصابة! '+pName+' يعاني من إصابة.','injury'); }
+        else { matchState.oppInjuries.push(pIdx); addCommentary('🤕 إصابة في صفوف الخصم! '+pName+' يتألم.','injury'); }
+    }
+    function endMatch() {
+        stopMatch(); if(!matchState) return; matchState.matchTime=90; updateMatchDisplay();
+        const my= matchState.myScore, opp= matchState.oppScore;
+        let emoji, text, earned;
+        if(my>opp){ emoji='🏆'; text='فوز رائع!'; earned= Math.floor(150+(difficulty==='legendary'?350:difficulty==='hard'?200:difficulty==='medium'?120:80)); }
+        else if(my===opp){ emoji='🤝'; text='تعادل'; earned= Math.floor(30+(difficulty==='legendary'?80:40)); }
+        else { emoji='😞'; text='خسارة'; earned= Math.floor(10+(difficulty==='legendary'?30:15)); }
+        coins+=earned; saveUserData();
+        document.getElementById('result-emoji').textContent=emoji; document.getElementById('result-text').textContent=text;
+        document.getElementById('result-score').textContent=my+' - '+opp;
+        const list = document.getElementById('goal-scorers-list');
+        list.innerHTML = matchState.myGoalScorers.length ? matchState.myGoalScorers.map(g=>'⚽ '+g.name+' ('+formatGameTime(g.time)+')').join('<br>') : '<span style="color:var(--text-secondary);">لم يسجل أي مهاجم</span>';
+        document.getElementById('result-coins').innerHTML='🪙 <strong>+'+earned+' كوينز</strong> | الرصيد: '+coins;
+        document.getElementById('result-extra').textContent='الصعوبة: '+(difficulty==='easy'?'سهل':difficulty==='medium'?'متوسط':difficulty==='hard'?'صعب':'أسطوري')+' | بطاقات حمراء لفريقك: '+myRedCardCount+' | إصابات: '+(matchState.myInjuries?.length||0);
+        showScreen('screen-post-match');
+    }
+    function stopMatch() { matchRunning=false; if(matchInterval){ clearInterval(matchInterval); matchInterval=null; } }
+    function skipMatch() {
+        if(!matchState||!matchRunning) return;
+        if(matchState.half===1 && matchState.matchTime<40){ matchState.matchTime=44.5; matchState.half=2; addCommentary('⏩ تم تخطي الشوط الأول.'); matchState.matchTime=45; }
+        matchState.matchTime=89.5; matchState.half=2; addCommentary('⏩ تم تخطي المباراة إلى النهاية.');
+        setTimeout(()=>{ if(matchRunning && matchState) { matchState.matchTime=90; endMatch(); } }, 600);
+    }
+    function forfeitMatch() { if(!matchState) return; stopMatch(); matchState.myScore=0; matchState.oppScore=3; matchState.matchTime=90; addCommentary('🏳️ تم الاستسلام. الخصم يفوز 3-0.'); endMatch(); }
+
+    function init() {
+        buildTeamSelection();
+        document.getElementById('coins-top').textContent = '1000';
+        showScreen('screen-login');
+        const savedUser = localStorage.getItem('fc_mobile_current_user');
+        if (savedUser && allUsers[savedUser]) { document.getElementById('login-username').value = savedUser; }
+    }
+    init();
+    console.log('⚽ FC Mobile - المتجر مفعل! مايكل أوين متاح للشراء.');
+</script>
+</body>
+</html>
